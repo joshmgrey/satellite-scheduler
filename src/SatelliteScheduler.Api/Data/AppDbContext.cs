@@ -9,7 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Satellite>()
-            .HasIndex(s => s.noradId)
+            .HasIndex(s => s.NoradId)
             .IsUnique();
         
         modelBuilder.Entity<Satellite>()

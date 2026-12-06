@@ -7,7 +7,7 @@ public class Satellite
 {
     public int Id { get; set; }
     public required string Name { get; set; }
-    public int noradId { get; set; }
+    public int NoradId { get; set; }
     public OrbitType OrbitType { get; set; }
     public SatelliteStatus Status { get; set; } = SatelliteStatus.Active;
     public DateTime createdAt { get; set; } = DateTime.UtcNow;

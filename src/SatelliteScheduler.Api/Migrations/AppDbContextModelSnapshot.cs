@@ -34,6 +34,9 @@ namespace SatelliteScheduler.Api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("NoradId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("OrbitType")
                         .IsRequired()
                         .HasColumnType("text");
@@ -45,12 +48,9 @@ namespace SatelliteScheduler.Api.Migrations
                     b.Property<DateTime>("createdAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("noradId")
-                        .HasColumnType("integer");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("noradId")
+                    b.HasIndex("NoradId")
                         .IsUnique();
 
                     b.ToTable("Satellites");
