@@ -10,5 +10,5 @@ public class Satellite
     public int NoradId { get; set; }
     public OrbitType OrbitType { get; set; }
     public SatelliteStatus Status { get; set; } = SatelliteStatus.Active;
-    public DateTime createdAt { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
