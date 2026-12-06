@@ -67,7 +67,7 @@ Database setup instructions will be added once the EF Core integration is in pla
 ## Roadmap
 
 - [x] Solution setup with API and test projects
-- [ ] PostgreSQL and EF Core setup
+- [x] PostgreSQL and EF Core setup
 - [ ] Satellites CRUD
 - [ ] Ground stations CRUD
 - [ ] Pass scheduling with overlap validation and unit tests
