@@ -45,7 +45,19 @@ satellite-scheduler/
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for PostgreSQL)
 
-### Run locally
+### Option 1: Run with Docker (recommended)
+
+Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+
+```bash
+git clone https://github.com/joshmgrey/satellite-scheduler.git
+cd satellite-scheduler
+docker compose up --build -d
+```
+
+The API runs at `https://localhost:8080`, for example `https://localhost:8080/api/satellites`.
+
+### Option 2: Run locally with the .NET SDK
 
 ```bash
 # Clone the repository
@@ -75,7 +87,7 @@ Database setup instructions will be added once the EF Core integration is in pla
 - [x] Telemetry endpoints
 - [ ] JWT authentication with roles
 - [ ] Angular dashboard
-- [ ] Containerize the API with Docker
+- [x] Containerize the API with Docker
 
 ## Author
 
