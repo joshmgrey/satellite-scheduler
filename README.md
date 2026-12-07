@@ -1,5 +1,7 @@
 # Satellite Scheduler
 
+![CodeQL](https://github.com/joshmgrey/satellite-scheduler/actions/workflows/codeql.yml/badge.svg)
+
 A REST API for scheduling contact windows ("passes") between satellites and ground stations, built with ASP.NET Core on .NET 10, Entity Framework Core, and PostgreSQL.
 
 The goal is to model a simplified version of satellite ground operations: tracking satellites and ground stations, scheduling passes without conflicts, and recording basic telemetry.
