@@ -4,23 +4,43 @@ A REST API for scheduling contact windows ("passes") between satellites and grou
 
 The goal is to model a simplified version of satellite ground operations: tracking satellites and ground stations, scheduling passes without conflicts, and recording basic telemetry.
 
-> **Status:** In progress. This project is being built step by step as I learn the .NET ecosystem. The roadmap below shows what is done and what is planned.
+> **Status:** Core API complete. Authentication and an Angular dashboard are next. See the roadmap below.
 
 ## Tech Stack
 
 - **Backend:** ASP.NET Core Web API (.NET 10, C#)
 - **Data:** Entity Framework Core with PostgreSQL
 - **Testing:** xUnit
-- **Local environment:** Docker Compose for PostgreSQL
+- **Containers:** Multi-stage Dockerfile and Docker Compose (API + PostgreSQL)
 - **Frontend (planned):** Angular
 
-## Planned Features
+## Features
 
-- **Satellites:** create, view, update, and delete satellites (name, NORAD ID, orbit type, status)
-- **Ground stations:** manage stations with location and antenna capability
-- **Passes:** schedule contact windows between a satellite and a ground station, with validation that prevents overlapping passes at the same station
-- **Telemetry:** record and view basic health readings (battery, temperature, timestamp)
-- **Authentication:** JWT-based auth with operator and viewer roles
+- **Satellites:** create, view, update, and delete satellites (name, NORAD ID, orbit type, status), with unique NORAD IDs
+- **Ground stations:** manage stations with location, antenna band, and active status, with unique names
+- **Passes:** schedule contact windows between a satellite and a ground station
+  - Rejects passes that overlap another pass at the same ground station
+  - Rejects passes that overlap another pass for the same satellite
+  - Allows back-to-back passes (one ending exactly when the next begins)
+  - Requires an active satellite and an active ground station
+  - Cancelled passes free up their time slot
+- **Telemetry:** record and query satellite health readings (battery, temperature, signal strength), including recent and latest readings
+- **Validation:** request validation returns `400`, missing resources return `404`, and conflicts return `409`
+
+## API Endpoints
+
+| Resource | Method | Route |
+|---|---|---|
+| Satellites | GET, POST | `/api/satellites` |
+| | GET, PUT, DELETE | `/api/satellites/{id}` |
+| Ground stations | GET, POST | `/api/groundstations` |
+| | GET, PUT, DELETE | `/api/groundstations/{id}` |
+| Passes | GET, POST | `/api/passes` (filter with `?groundStationId=` or `?satelliteId=`) |
+| | GET | `/api/passes/{id}` |
+| | POST | `/api/passes/{id}/cancel` |
+| Telemetry | GET, POST | `/api/satellites/{satelliteId}/telemetry` (`?limit=`, default 50, max 500) |
+| | GET | `/api/satellites/{satelliteId}/telemetry/latest` |
+| | GET | `/api/satellites/{satelliteId}/telemetry/{id}` |
 
 ## Project Structure
 
@@ -31,50 +51,72 @@ satellite-scheduler/
 │       ├── Controllers/
 │       ├── Models/
 │       ├── Dtos/
-│       ├── Services/
-│       └── Data/                    # EF Core DbContext and migrations
+│       ├── Services/                # Business logic and scheduling rules
+│       ├── Exceptions/
+│       ├── Data/                    # EF Core DbContext
+│       ├── Migrations/
+│       └── Dockerfile
 ├── tests/
 │   └── SatelliteScheduler.Tests/    # xUnit tests
-└── client/                          # Angular app (planned)
+├── docker-compose.yml
+└── .env.example
 ```
 
 ## Getting Started
 
 ### Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for PostgreSQL)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) (only needed for Option 2 and running tests)
+
+### Configure environment variables
+
+Database credentials are kept out of source control. Copy the example file and set your own values:
+
+```bash
+cp .env.example .env
+```
 
 ### Option 1: Run with Docker (recommended)
 
-Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-
 ```bash
 git clone https://github.com/joshmgrey/satellite-scheduler.git
 cd satellite-scheduler
+cp .env.example .env
 docker compose up --build -d
 ```
 
-The API runs at `https://localhost:8080`, for example `https://localhost:8080/api/satellites`.
+The API runs at `http://localhost:8080`, for example `http://localhost:8080/api/satellites`.
 
 ### Option 2: Run locally with the .NET SDK
 
+Start only the database container, store the connection string with .NET User Secrets, then apply migrations and run the API:
+
 ```bash
-# Clone the repository
-git clone https://github.com/joshmgrey/satellite-scheduler.git
-cd satellite-scheduler
+docker compose up -d db
 
-# Build the solution
-dotnet build
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" \
+  "Host=localhost;Port=5432;Database=satellite_scheduler;Username=<user>;Password=<password>" \
+  --project src/SatelliteScheduler.Api
 
-# Run the API
+dotnet tool install --global dotnet-ef --version "10.*"
+dotnet ef database update --project src/SatelliteScheduler.Api
 dotnet run --project src/SatelliteScheduler.Api
+```
 
-# Run the tests
+Use the same username and password you set in `.env`.
+
+### Run the tests
+
+```bash
 dotnet test
 ```
 
-Database setup instructions will be added once the EF Core integration is in place.
+## Security Practices
+
+- Database credentials are stored in `.env` (Docker) and .NET User Secrets (local), never in source control
+- The API container runs as a non-root user
+- The API waits for a healthy database before starting (Docker Compose health checks)
 
 ## Roadmap
 
@@ -85,9 +127,11 @@ Database setup instructions will be added once the EF Core integration is in pla
 - [x] Pass scheduling with overlap validation
 - [x] Unit tests for pass scheduling
 - [x] Telemetry endpoints
+- [x] Containerize the API with Docker
+- [x] Move credentials to environment variables and User Secrets
+- [ ] CI with GitHub Actions
 - [ ] JWT authentication with roles
 - [ ] Angular dashboard
-- [x] Containerize the API with Docker
 
 ## Author
 
