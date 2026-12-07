@@ -128,6 +128,36 @@ namespace SatelliteScheduler.Api.Migrations
                     b.ToTable("Satellites");
                 });
 
+            modelBuilder.Entity("SatelliteScheduler.Api.Models.TelemetryReading", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<double>("BatteryPercent")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("SatelliteId")
+                        .HasColumnType("integer");
+
+                    b.Property<double?>("SignalStrengthDbm")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("TemperatureC")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SatelliteId", "Timestamp");
+
+                    b.ToTable("TelemetryReadings");
+                });
+
             modelBuilder.Entity("SatelliteScheduler.Api.Models.Pass", b =>
                 {
                     b.HasOne("SatelliteScheduler.Api.Models.GroundStation", "GroundStation")
@@ -143,6 +173,17 @@ namespace SatelliteScheduler.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("GroundStation");
+
+                    b.Navigation("Satellite");
+                });
+
+            modelBuilder.Entity("SatelliteScheduler.Api.Models.TelemetryReading", b =>
+                {
+                    b.HasOne("SatelliteScheduler.Api.Models.Satellite", "Satellite")
+                        .WithMany()
+                        .HasForeignKey("SatelliteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Satellite");
                 });

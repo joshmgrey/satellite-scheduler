@@ -72,7 +72,7 @@ Database setup instructions will be added once the EF Core integration is in pla
 - [x] Ground stations CRUD
 - [x] Pass scheduling with overlap validation
 - [x] Unit tests for pass scheduling
-- [ ] Telemetry endpoints
+- [x] Telemetry endpoints
 - [ ] JWT authentication with roles
 - [ ] Angular dashboard
 - [ ] Containerize the API with Docker

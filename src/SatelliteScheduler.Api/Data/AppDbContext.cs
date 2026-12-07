@@ -7,8 +7,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<Satellite> Satellites => Set<Satellite>();
     public DbSet<GroundStation> GroundStations => Set<GroundStation>();
-
     public DbSet<Pass> Passes => Set<Pass>();
+    public DbSet<TelemetryReading> TelemetryReadings => Set<TelemetryReading>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Satellite
@@ -52,5 +52,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<Pass>()
             .Property(p => p.Status)
             .HasConversion<string>();
+
+        // Telemetry Reading
+        modelBuilder.Entity<TelemetryReading>()
+            .HasOne(t => t.Satellite)
+            .WithMany()
+            .HasForeignKey(t => t.SatelliteId)
+            .OnDelete(DeleteBehavior.Cascade);
+        
+        modelBuilder.Entity<TelemetryReading>()
+            .HasIndex(t => new { t.SatelliteId, t.Timestamp });
     }
 }

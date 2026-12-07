@@ -12,6 +12,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<ISatelliteService, SatelliteService>();
 builder.Services.AddScoped<IGroundStationService, GroundStationService>();
 builder.Services.AddScoped<IPassService, PassService>();
+builder.Services.AddScoped<ITelemetryService, TelemetryService>();
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
