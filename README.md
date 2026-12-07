@@ -1,6 +1,6 @@
 # Satellite Scheduler
 
-![CodeQL](https://github.com/joshmgrey/satellite-scheduler/actions/workflows/codeql.yml/badge.svg)
+![CI](https://github.com/joshmgrey/satellite-scheduler/actions/workflows/ci.yml/badge.svg) ![CodeQL](https://github.com/joshmgrey/satellite-scheduler/actions/workflows/codeql.yml/badge.svg)
 
 A REST API for scheduling contact windows ("passes") between satellites and ground stations, built with ASP.NET Core on .NET 10, Entity Framework Core, and PostgreSQL.
 
@@ -131,7 +131,7 @@ dotnet test
 - [x] Telemetry endpoints
 - [x] Containerize the API with Docker
 - [x] Move credentials to environment variables and User Secrets
-- [ ] CI with GitHub Actions
+- [x] CI with GitHub Actions
 - [ ] JWT authentication with roles
 - [ ] Angular dashboard
 
