@@ -68,8 +68,8 @@ Database setup instructions will be added once the EF Core integration is in pla
 
 - [x] Solution setup with API and test projects
 - [x] PostgreSQL and EF Core setup
-- [ ] Satellites CRUD
-- [ ] Ground stations CRUD
+- [x] Satellites CRUD
+- [x] Ground stations CRUD
 - [ ] Pass scheduling with overlap validation and unit tests
 - [ ] Telemetry endpoints
 - [ ] JWT authentication with roles
