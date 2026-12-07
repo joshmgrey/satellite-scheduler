@@ -7,6 +7,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<Satellite> Satellites => Set<Satellite>();
     public DbSet<GroundStation> GroundStations => Set<GroundStation>();
+
+    public DbSet<Pass> Passes => Set<Pass>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Satellite
@@ -29,6 +31,26 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
         modelBuilder.Entity<GroundStation>()
             .Property(g => g.AntennaBand)
+            .HasConversion<string>();
+        
+        // Pass
+        modelBuilder.Entity<Pass>()
+            .HasOne(p => p.Satellite)
+            .WithMany()
+            .HasForeignKey(p => p.SatelliteId)
+            .OnDelete(DeleteBehavior.Restrict);
+        
+        modelBuilder.Entity<Pass>()
+            .HasOne(p => p.GroundStation)
+            .WithMany()
+            .HasForeignKey(p => p.GroundStationId)
+            .OnDelete(DeleteBehavior.Restrict);
+        
+        modelBuilder.Entity<Pass>()
+            .HasIndex(p => new { p.GroundStationId, p.StartTime });
+        
+        modelBuilder.Entity<Pass>()
+            .Property(p => p.Status)
             .HasConversion<string>();
     }
 }

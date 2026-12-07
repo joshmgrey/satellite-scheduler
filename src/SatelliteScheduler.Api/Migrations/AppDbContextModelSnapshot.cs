@@ -58,6 +58,42 @@ namespace SatelliteScheduler.Api.Migrations
                     b.ToTable("GroundStations");
                 });
 
+            modelBuilder.Entity("SatelliteScheduler.Api.Models.Pass", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("EndTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("GroundStationId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SatelliteId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SatelliteId");
+
+                    b.HasIndex("GroundStationId", "StartTime");
+
+                    b.ToTable("Passes");
+                });
+
             modelBuilder.Entity("SatelliteScheduler.Api.Models.Satellite", b =>
                 {
                     b.Property<int>("Id")
@@ -90,6 +126,25 @@ namespace SatelliteScheduler.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Satellites");
+                });
+
+            modelBuilder.Entity("SatelliteScheduler.Api.Models.Pass", b =>
+                {
+                    b.HasOne("SatelliteScheduler.Api.Models.GroundStation", "GroundStation")
+                        .WithMany()
+                        .HasForeignKey("GroundStationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SatelliteScheduler.Api.Models.Satellite", "Satellite")
+                        .WithMany()
+                        .HasForeignKey("SatelliteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("GroundStation");
+
+                    b.Navigation("Satellite");
                 });
 #pragma warning restore 612, 618
         }
