@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SatelliteScheduler.Api.Dtos;
 using SatelliteScheduler.Api.Exceptions;
@@ -7,6 +8,7 @@ using SatelliteScheduler.Api.Services.Interfaces;
 namespace SatelliteScheduler.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class PassesController(IPassService service) : ControllerBase
 {
@@ -24,6 +26,7 @@ public class PassesController(IPassService service) : ControllerBase
     }
     
     [HttpPost]
+    [Authorize(Roles = "Operator")]
     public async Task<ActionResult<PassResponse>> Create(CreatePassRequest request)
     {
         try
@@ -42,6 +45,7 @@ public class PassesController(IPassService service) : ControllerBase
     }
     
     [HttpPost("{id:int}/cancel")]
+    [Authorize(Roles = "Operator")]
     public async Task<ActionResult<PassResponse>> Cancel(int id)
     {
         var pass = await service.CancelAsync(id);

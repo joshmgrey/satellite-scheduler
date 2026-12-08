@@ -9,6 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<GroundStation> GroundStations => Set<GroundStation>();
     public DbSet<Pass> Passes => Set<Pass>();
     public DbSet<TelemetryReading> TelemetryReadings => Set<TelemetryReading>();
+    public DbSet<User> Users => Set<User>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Satellite
@@ -62,5 +63,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         
         modelBuilder.Entity<TelemetryReading>()
             .HasIndex(t => new { t.SatelliteId, t.Timestamp });
+        
+        // User
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.Username)
+            .IsUnique();
+
+        modelBuilder.Entity<User>()
+            .Property(u => u.Role)
+            .HasConversion<string>();
     }
 }

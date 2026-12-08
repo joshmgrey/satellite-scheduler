@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SatelliteScheduler.Api.Dtos;
 using SatelliteScheduler.Api.Services.Interfaces;
@@ -5,6 +6,7 @@ using SatelliteScheduler.Api.Services.Interfaces;
 namespace SatelliteScheduler.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/satellites/{satelliteId:int}/telemetry")]
 public class TelemetryController(ITelemetryService service) : ControllerBase
 {
@@ -32,6 +34,7 @@ public class TelemetryController(ITelemetryService service) : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Operator")]
     public async Task<ActionResult<TelemetryResponse>> Add(int satelliteId, CreateTelemetryRequest request)
     {
         var created = await service.AddAsync(satelliteId, request);

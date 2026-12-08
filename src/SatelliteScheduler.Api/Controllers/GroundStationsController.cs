@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SatelliteScheduler.Api.Dtos;
 using SatelliteScheduler.Api.Services;
@@ -6,6 +7,7 @@ using SatelliteScheduler.Api.Services.Interfaces;
 namespace SatelliteScheduler.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class GroundStationsController(IGroundStationService service) : ControllerBase
 {
@@ -21,6 +23,7 @@ public class GroundStationsController(IGroundStationService service) : Controlle
     }
 
     [HttpPost]
+    [Authorize(Roles = "Operator")]
     public async Task<ActionResult<GroundStationResponse>> Create(CreateGroundStationRequest request)
     {
         try
@@ -35,6 +38,7 @@ public class GroundStationsController(IGroundStationService service) : Controlle
     }
     
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Operator")]
     public async Task<ActionResult<GroundStationResponse>> Update(int id, UpdateGroundStationRequest request)
     {
         try
@@ -49,6 +53,7 @@ public class GroundStationsController(IGroundStationService service) : Controlle
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Operator")]
     public async Task<IActionResult> Delete(int id) =>
         await service.DeleteAsync(id) ? NoContent() : NotFound();
 }
