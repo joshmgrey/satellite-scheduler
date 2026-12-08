@@ -1,1 +1,17 @@
-<router-outlet />
+@if (auth.isLoggedIn()) {
+  <header class="nav">
+    <span class="brand">Satellite Scheduler</span>
+    <nav>
+      <a routerLink="/satellites" routerLinkActive="active">Satellites</a>
+      <a routerLink="/passes" routerLinkActive="active">Passes</a>
+    </nav>
+    <span class="user">
+      {{ auth.username() }} ({{ auth.isOperator() ? 'Operator' : 'Viewer' }})
+    </span>
+    <button type="button" (click)="logout()">Log out</button>
+  </header>
+}
+
+<main class="content">
+  <router-outlet />
+</main>

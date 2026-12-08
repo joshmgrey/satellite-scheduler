@@ -18,7 +18,9 @@ The app runs at `http://localhost:4200`. Requests to `/api` are forwarded to the
 - Login with JWT authentication
 - HTTP interceptor that attaches the token to every API request and returns to the login page on a `401`
 - Route guard that redirects signed-out users to the login page
-- Satellites list (more views in progress)
+- Navigation bar showing the signed-in user and role, with logout
+- Satellites list
+- Passes schedule with times in UTC, filterable by ground station
 
 ## Structure
 
@@ -26,7 +28,8 @@ The app runs at `http://localhost:4200`. Requests to `/api` are forwarded to the
 src/app/
 ├── core/          # Auth service, HTTP interceptor, route guard
 ├── login/         # Login page
-└── satellites/    # Satellites list
+├── satellites/    # Satellites list
+└── passes/        # Passes schedule with ground station filter
 ```
 
 ## Build and test
