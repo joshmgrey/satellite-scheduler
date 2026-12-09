@@ -2,21 +2,21 @@
  
 ![CI](https://github.com/joshmgrey/satellite-scheduler/actions/workflows/ci.yml/badge.svg) ![CodeQL](https://github.com/joshmgrey/satellite-scheduler/actions/workflows/codeql.yml/badge.svg)
  
-A REST API for scheduling contact windows ("passes") between satellites and ground stations, built with ASP.NET Core on .NET 10, Entity Framework Core, and PostgreSQL.
+A REST API and Angular dashboard for scheduling contact windows ("passes") between satellites and ground stations, built with ASP.NET Core on .NET 10, Entity Framework Core, PostgreSQL, and Angular.
  
 The goal is to model a simplified version of satellite ground operations: tracking satellites and ground stations, scheduling passes without conflicts, and recording basic telemetry.
  
-> **Status:** Core API and authentication complete. An Angular dashboard is next. See the roadmap below.
+> **Status:** API, authentication, and Angular dashboard complete. See the roadmap below.
  
 ## Tech Stack
  
 - **Backend:** ASP.NET Core Web API (.NET 10, C#)
 - **Data:** Entity Framework Core with PostgreSQL
 - **Security:** JWT bearer authentication with role-based authorization
-- **Testing:** xUnit
+- **Frontend:** Angular 22 (standalone components, signals, reactive forms)
+- **Testing:** xUnit (API) and Vitest (client)
 - **Containers:** Multi-stage Dockerfile and Docker Compose (API + PostgreSQL)
-- **CI/CD:** GitHub Actions (build, test, Docker image) and CodeQL scanning
-- **Frontend (planned):** Angular
+- **CI/CD:** GitHub Actions (API build, tests, and Docker image; Angular build and tests) and CodeQL scanning
  
 ## Features
  
@@ -32,6 +32,7 @@ The goal is to model a simplified version of satellite ground operations: tracki
 - **Authentication and roles:**
   - **Viewer:** read-only access to all resources (default for new accounts)
   - **Operator:** full read and write access
+- **Dashboard:** Angular client with login, a satellites list, and a pass schedule filterable by ground station; Operators can schedule and cancel passes with conflict errors shown inline, while Viewers get a read-only view. See [client/README.md](client/README.md).
 - **Validation:** request validation returns `400`, missing or invalid tokens return `401`, insufficient roles return `403`, missing resources return `404`, and conflicts return `409`
  
 ## API Endpoints
@@ -84,6 +85,7 @@ Log in again afterward, since the role is stored in the token.
 ```
 satellite-scheduler/
 ├── .github/workflows/               # CI and CodeQL
+├── client/                          # Angular dashboard
 ├── src/
 │   └── SatelliteScheduler.Api/      # ASP.NET Core Web API
 │       ├── Controllers/
@@ -155,10 +157,23 @@ dotnet run --project src/SatelliteScheduler.Api
  
 Use the same username and password you set in `.env`.
  
+### Run the dashboard
+ 
+With the API running locally (Option 2), start the Angular client:
+ 
+```bash
+cd client
+npm install
+npm start
+```
+ 
+The dashboard runs at `http://localhost:4200` and forwards `/api` requests to the API.
+ 
 ### Run the tests
  
 ```bash
-dotnet test
+dotnet test                              # API
+cd client && npx ng test --watch=false   # Angular client
 ```
  
 ## Security Practices
@@ -169,6 +184,7 @@ dotnet test
 - Login errors do not reveal whether the username or password was wrong
 - Secrets (database credentials, JWT signing key) live in `.env` (Docker) and .NET User Secrets (local), never in source control
 - The API validates its JWT key at startup and fails fast if it is missing or too short
+- The dashboard hides actions a user's role can't perform, but the API enforces every role check and returns `403` regardless of the client
 - The API container runs as a non-root user
 - CodeQL static analysis and Dependabot run on the repository
  
@@ -185,7 +201,7 @@ dotnet test
 - [x] Move credentials to environment variables and User Secrets
 - [x] CI with GitHub Actions
 - [x] JWT authentication with roles
-- [ ] Angular dashboard
+- [x] Angular dashboard
  
 ## Author
  
